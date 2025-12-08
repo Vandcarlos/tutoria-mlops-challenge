@@ -12,6 +12,10 @@ on:
         required: false
         type: string
         default: plan
+      deploy_enabled:
+        required: true
+        type: boolean
+
     secrets:
       aws-infra-role-arn:
         description: "ARN of the oc-infra-deployer role"
@@ -36,36 +40,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Deploy disabled, skipping Terraform
+        if: ${{ !inputs.deploy_enabled }}
+        run: echo "DEPLOY_ENABLED=false, pulando Terraform mas marcando sucesso."
+
       - name: Configure AWS credentials via OIDC
+        if: ${{ inputs.deploy_enabled }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.aws-infra-role-arn }}
           aws-region: ${{ secrets.aws-region }}
 
       - name: Setup Terraform
+        if: ${{ inputs.deploy_enabled }}
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.9.5
 
       - name: Terraform init
+        if: ${{ inputs.deploy_enabled }}
         working-directory: ${{ inputs.working-directory }}
         run: terraform init -input=false
 
       - name: Terraform validate
+        if: ${{ inputs.deploy_enabled }}
         working-directory: ${{ inputs.working-directory }}
         run: terraform validate
 
       - name: Terraform plan
-        if: ${{ inputs.type == 'plan' }}
+        if: ${{ inputs.type == 'plan' && inputs.deploy_enabled }}
         working-directory: ${{ inputs.working-directory }}
         run: terraform plan -no-color -input=false
 
       - name: Terraform apply
-        if: ${{ inputs.type == 'apply' }}
+        if: ${{ inputs.type == 'apply' && inputs.deploy_enabled }}
         working-directory: ${{ inputs.working-directory }}
         run: terraform apply -auto-approve -input=false
 
       - name: Terraform destroy
-        if: ${{ inputs.type == 'destroy' }}
+        if: ${{ inputs.type == 'destroy' && inputs.deploy_enabled }}
         working-directory: ${{ inputs.working-directory }}
         run: terraform destroy -auto-approve -input=false
