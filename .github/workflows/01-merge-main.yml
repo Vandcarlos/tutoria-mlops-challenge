@@ -3,14 +3,6 @@ name: 01 - CI - Main Branch
 on:
   push:
     branches: [ main ]
-    paths:
-      - ".github/**"
-      - "infra/**"
-      - "src/**"
-      - "api/**"
-      - "docker/**"
-      - "requirements-*.txt"
-  workflow_dispatch: {}
 
 permissions:
   contents: read
