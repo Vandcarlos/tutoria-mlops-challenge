@@ -24,6 +24,7 @@ jobs:
       inherit
 
   terraform-apply:
+    uses: ./.github/workflows/_reusable-terraform.yml
     with:
       working-directory: infra/envs/prod
       type: apply
