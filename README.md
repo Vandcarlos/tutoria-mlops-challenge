@@ -1,4 +1,3 @@
-```markdown
 # 📦 tutoria-mlops-challenge
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![MLflow](https://img.shields.io/badge/MLflow-active-orange.svg)](https://mlflow.org/)
@@ -233,4 +232,3 @@ Sinta-se à vontade para abrir **issues**, **pull requests** ou sugerir avanços
 # 📄 Licença
 
 Distribuído sob a licença MIT. Veja `LICENSE` para mais detalhes.
-```
