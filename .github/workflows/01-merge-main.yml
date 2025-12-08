@@ -24,7 +24,6 @@ jobs:
       inherit
 
   terraform-apply:
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     with:
       working-directory: infra/envs/prod
       type: apply
@@ -36,7 +35,6 @@ jobs:
 
 
   detect-changes:
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     outputs:
       mlflow_changed:  ${{ steps.filter.outputs.mlflow }}
@@ -72,7 +70,7 @@ jobs:
 
   build-mlflow:
     needs: [terraform-plan-apply, detect-changes]
-    if:  ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.mlflow_changed == 'true'
+    if: needs.detect-changes.outputs.mlflow_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/mlflow"
@@ -87,7 +85,7 @@ jobs:
 
   deploy-model:
     needs: [lint, tests, terraform-plan-apply, detect-changes]
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.model_changed == 'true'
+    if: needs.detect-changes.outputs.model_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/model"
@@ -101,7 +99,7 @@ jobs:
 
   deploy-api:
     needs: [lint, tests, terraform-plan-apply, detect-changes]
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.api_changed == 'true'
+    if: needs.detect-changes.outputs.api_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/api"
@@ -114,7 +112,7 @@ jobs:
       aws-region: ${{ secrets.AWS_REGION }}
 
   deploy-monitoring:
-    needs: ${{ vars.DEPLOY_ENABLED == 'true' }} && [lint, tests, terraform-plan-apply, detect-changes]
+    needs: [lint, tests, terraform-plan-apply, detect-changes]
     if: needs.detect-changes.outputs.monitoring_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
