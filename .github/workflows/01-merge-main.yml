@@ -70,7 +70,7 @@ jobs:
               - 'src/shared/**'
 
   build-mlflow:
-    needs: [terraform-plan-apply, detect-changes]
+    needs: [terraform-apply, detect-changes]
     if: needs.detect-changes.outputs.mlflow_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
@@ -85,7 +85,7 @@ jobs:
 
 
   deploy-model:
-    needs: [lint, tests, terraform-plan-apply, detect-changes]
+    needs: [lint, tests, terraform-apply, detect-changes]
     if: needs.detect-changes.outputs.model_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
@@ -99,7 +99,7 @@ jobs:
       aws-region: ${{ secrets.AWS_REGION }}
 
   deploy-api:
-    needs: [lint, tests, terraform-plan-apply, detect-changes]
+    needs: [lint, tests, terraform-apply, detect-changes]
     if: needs.detect-changes.outputs.api_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
@@ -113,7 +113,7 @@ jobs:
       aws-region: ${{ secrets.AWS_REGION }}
 
   deploy-monitoring:
-    needs: [lint, tests, terraform-plan-apply, detect-changes]
+    needs: [lint, tests, terraform-apply, detect-changes]
     if: needs.detect-changes.outputs.monitoring_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
