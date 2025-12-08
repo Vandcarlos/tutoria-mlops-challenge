@@ -10,11 +10,7 @@ on:
       type:
         description: "Whether to execute terraform plan/apply/destroy"
         required: false
-        type: choice
-        options:
-          - plan
-          - apply
-          - destroy
+        type: string
         default: plan
     secrets:
       aws-infra-role-arn:
