@@ -7,11 +7,15 @@ on:
         description: "Terraform environment directory"
         required: true
         type: string
-      execute-apply:
-        description: "Whether to execute terraform apply (true/false)"
+      type:
+        description: "Whether to execute terraform plan/apply/destroy"
         required: false
-        type: boolean
-        default: false
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+        default: plan
     secrets:
       aws-infra-role-arn:
         description: "ARN of the oc-infra-deployer role"
@@ -24,12 +28,13 @@ on:
         required: false
 
 jobs:
-  terraform-plan:
+  terraform:
     runs-on: ubuntu-latest
-
     permissions:
       id-token: write
       contents: read
+    env:
+      TF_VAR_mlflow_db_password: ${{ secrets.mlflow-db-password }}
 
     steps:
       - name: Checkout
@@ -55,14 +60,16 @@ jobs:
         run: terraform validate
 
       - name: Terraform plan
+        if: ${{ inputs.type == 'plan' }}
         working-directory: ${{ inputs.working-directory }}
-        env:
-          TF_VAR_mlflow_db_password: ${{ secrets.mlflow-db-password }}
-        run: terraform plan -no-color -out=tfplan
+        run: terraform plan -no-color -input=false
 
       - name: Terraform apply
+        if: ${{ inputs.type == 'apply' }}
         working-directory: ${{ inputs.working-directory }}
-        if: ${{ inputs.execute-apply == true }}
-        env:
-          TF_VAR_mlflow_db_password: ${{ secrets.mlflow-db-password }}
-        run: terraform apply -auto-approve tfplan
+        run: terraform apply -auto-approve -input=false
+
+      - name: Terraform destroy
+        if: ${{ inputs.type == 'destroy' }}
+        working-directory: ${{ inputs.working-directory }}
+        run: terraform destroy -auto-approve -input=false

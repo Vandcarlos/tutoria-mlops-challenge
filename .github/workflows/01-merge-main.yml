@@ -31,11 +31,12 @@ jobs:
     secrets:
       inherit
 
-  terraform-plan-apply:
+  terraform-apply:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     uses: ./.github/workflows/_reusable-terraform.yml
     with:
       working-directory: infra/envs/prod
-      execute-apply: true
+      type: apply
     secrets:
       aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
       aws-region: ${{ secrets.AWS_REGION }}
@@ -43,14 +44,13 @@ jobs:
 
 
   detect-changes:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-
     outputs:
       mlflow_changed:  ${{ steps.filter.outputs.mlflow }}
       model_changed: ${{ steps.filter.outputs.model }}
       api_changed: ${{ steps.filter.outputs.api }}
       monitoring_changed: ${{ steps.filter.outputs.monitoring }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -80,7 +80,7 @@ jobs:
 
   build-mlflow:
     needs: [terraform-plan-apply, detect-changes]
-    if: needs.detect-changes.outputs.mlflow_changed == 'true'
+    if:  ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.mlflow_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/mlflow"
@@ -94,7 +94,7 @@ jobs:
 
   deploy-model:
     needs: [lint, tests, terraform-plan-apply, detect-changes]
-    if: needs.detect-changes.outputs.model_changed == 'true'
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.model_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/model"
@@ -107,7 +107,7 @@ jobs:
 
   deploy-api:
     needs: [lint, tests, terraform-plan-apply, detect-changes]
-    if: needs.detect-changes.outputs.api_changed == 'true'
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }} && needs.detect-changes.outputs.api_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
       ecr-repository: "tutoria-mlops-challenge/prod/api"
@@ -119,7 +119,7 @@ jobs:
       aws-region: ${{ secrets.AWS_REGION }}
 
   deploy-monitoring:
-    needs: [lint, tests, terraform-plan-apply, detect-changes]
+    needs: ${{ vars.DEPLOY_ENABLED == 'true' }} && [lint, tests, terraform-plan-apply, detect-changes]
     if: needs.detect-changes.outputs.monitoring_changed == 'true'
     uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
     with:
