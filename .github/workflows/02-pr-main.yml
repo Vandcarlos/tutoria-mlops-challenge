@@ -44,11 +44,11 @@ jobs:
       image-tag: "mlflow-ci-test"
       test-port: 5000
       healthcheck-path: "/"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
       extra-env: |
         MLFLOW_BACKEND_STORE_URI=sqlite:///mlflow.db
         MLFLOW_ARTIFACT_ROOT=/mlruns
         MLFLOW_SKIP_DB_MIGRATIONS=true
-      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
 
   docker-model-test:
     name: Docker Test - Model
@@ -70,9 +70,9 @@ jobs:
       image-tag: "api-ci-test"
       test-port: 8000
       healthcheck-path: "/api/v1/health"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
       extra-env: |
         ENVIRONMENT=test
-      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
 
   docker-monitoring-test:
     name: Docker Test - Monitoring
