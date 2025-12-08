@@ -31,7 +31,7 @@ jobs:
       inherit
 
   terraform-plan:
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }} &&
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     uses: ./.github/workflows/_reusable-terraform.yml
     with:
       working-directory: infra/envs/prod
