@@ -20,6 +20,9 @@ on:
         description: "Suffix for the image tag, e.g. mlflow / api / training"
         required: true
         type: string
+      deploy_enabled:
+        required: true
+        type: boolean
     secrets:
       aws-infra-role-arn:
         description: "ARN of the oc-infra-deployer role"
@@ -41,7 +44,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Deploy disabled, skipping Terraform
+        if: ${{ !inputs.deploy_enabled }}
+        run: echo "DEPLOY_ENABLED=false, pulando Terraform mas marcando sucesso."
+
       - name: Configure AWS credentials (OIDC)
+        if: ${{ inputs.deploy_enabled }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.aws-infra-role-arn }}
@@ -49,9 +57,11 @@ jobs:
 
       - name: Login to Amazon ECR
         id: login-ecr
+        if: ${{ inputs.deploy_enabled }}
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push Docker image
+        if: ${{ inputs.deploy_enabled }}
         env:
           AWS_REGION: ${{ inputs.aws-region }}
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
@@ -85,6 +95,7 @@ jobs:
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG_LATEST"
 
       - name: Output image URIs
+        if: ${{ inputs.deploy_enabled }}
         run: |
           echo "Image pushed to:"
           echo "  $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG_SHA"

@@ -37,6 +37,7 @@ jobs:
       dockerfile: "docker/mlflow/.Dockerfile"
       context: "."
       image-tag-suffix: "mlflow"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
     secrets:
       aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
       aws-region: ${{ secrets.AWS_REGION }}
@@ -49,6 +50,7 @@ jobs:
       dockerfile: "docker/model.Dockerfile"
       context: "."
       image-tag-suffix: "model"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
     secrets:
       aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
       aws-region: ${{ secrets.AWS_REGION }}
@@ -61,6 +63,7 @@ jobs:
       dockerfile: "docker/api.Dockerfile"
       context: "."
       image-tag-suffix: "api"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
     secrets:
       aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
       aws-region: ${{ secrets.AWS_REGION }}
@@ -73,6 +76,7 @@ jobs:
       dockerfile: "docker/monitoring.Dockerfile"
       context: "."
       image-tag-suffix: "monitoring"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
     secrets:
       aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
       aws-region: ${{ secrets.AWS_REGION }}

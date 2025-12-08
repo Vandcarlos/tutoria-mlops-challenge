@@ -1,0 +1,97 @@
+name: 999 - Up or Down Infra
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "If is up or down infra"
+        required: true
+        type: choice
+        options:
+          - up infra
+          - down infra
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  up-infra:
+    if: ${{ github.event.inputs.type == 'up infra' }}
+    uses: ./.github/workflows/_reusable-terraform.yml
+    with:
+      working-directory: infra/envs/prod
+      type: apply
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+      mlflow-db-password: ${{ secrets.MLFLOW_DB_PASSWORD }}
+
+  build-mlflow:
+    if: ${{ github.event.inputs.type == 'up infra' }}
+    needs: up-infra
+    uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
+    with:
+      ecr-repository: "tutoria-mlops-challenge/prod/mlflow"
+      dockerfile: "docker/mlflow/.Dockerfile"
+      context: "."
+      image-tag-suffix: "mlflow"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+
+  build-model:
+    if: ${{ github.event.inputs.type == 'up infra' }}
+    needs: up-infra
+    uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
+    with:
+      ecr-repository: "tutoria-mlops-challenge/prod/model"
+      dockerfile: "docker/model.Dockerfile"
+      context: "."
+      image-tag-suffix: "model"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+
+  build-api:
+    if: ${{ github.event.inputs.type == 'up infra' }}
+    needs: up-infra
+    uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
+    with:
+      ecr-repository: "tutoria-mlops-challenge/prod/api"
+      dockerfile: "docker/api.Dockerfile"
+      context: "."
+      image-tag-suffix: "api"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+
+  build-monitoring:
+    if: ${{ github.event.inputs.type == 'up infra' }}
+    needs: up-infra
+    uses: ./.github/workflows/_reusable-build-and-push-ecr.yml
+    with:
+      ecr-repository: "tutoria-mlops-challenge/prod/monitoring"
+      dockerfile: "docker/monitoring.Dockerfile"
+      context: "."
+      image-tag-suffix: "monitoring"
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+
+  down-infra:
+    if: ${{ github.event.inputs.type == 'down infra' }}
+    uses: ./.github/workflows/_reusable-terraform.yml
+    with:
+      working-directory: infra/envs/prod
+      type: destroy
+      deploy_enabled: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    secrets:
+      aws-infra-role-arn: ${{ secrets.AWS_INFRA_ROLE_ARN }}
+      aws-region: ${{ secrets.AWS_REGION }}
+      mlflow-db-password: ${{ secrets.MLFLOW_DB_PASSWORD }}
