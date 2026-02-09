@@ -16,5 +16,5 @@ known-first-party = ["src"]
 combine-as-imports = true
 force-sort-within-sections = true
 
-[lint.per-file-ignores]
-"*.ipynb" = ["F821"]
+# [lint.per-file-ignores]
+# "*.ipynb" = ["F821"]

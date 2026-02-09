@@ -13,3 +13,6 @@ nbqa==1.9.1
 # Tests
 pytest==9.0.1
 pytest-cov==7.0.0
+
+# More models
+gensim==7.5.0
